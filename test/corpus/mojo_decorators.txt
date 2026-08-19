@@ -9,15 +9,20 @@ struct Point(Copyable, Movable):
 
 ---
 
+
 (module
   (decorated_definition
     (decorator
       (identifier))
     definition: (struct_definition
       name: (identifier)
-      traits: (argument_list
-        (identifier)
-        (identifier))
+      traits: (trait_conformance_list
+        (trait_conformance_item
+          (type
+            (identifier)))
+        (trait_conformance_item
+          (type
+            (identifier))))
       body: (block
         (variable_declaration
           name: (identifier)
@@ -63,6 +68,7 @@ fn unroll[N: Int]():
 
 ---
 
+
 (module
   (decorated_definition
     (decorator
@@ -70,12 +76,10 @@ fn unroll[N: Int]():
     definition: (function_definition
       name: (identifier)
       type_parameters: (type_parameter
-        (type
-          (constrained_type
-            (type
-              (identifier))
-            (type
-              (identifier)))))
+        (typed_type_parameter
+          name: (identifier)
+          type: (type
+            (identifier))))
       parameters: (parameters)
       body: (block
         (pass_statement)))))

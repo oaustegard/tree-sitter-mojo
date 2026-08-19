@@ -60,7 +60,14 @@ module.exports = grammar({
     [$.mojo_parameter],
     [$.mojo_parameter, $.constrained_type],
     [$.primary_expression, $.concatenated_string],
+    [$.list_splat_pattern, $.primary_expression, $.splat_type],
+    [$.list_splat_pattern, $.splat_type],
+    [$.primary_expression, $.mlir_bracket],
+    [$.primary_expression, $.function_type_capture_list],
     [$.raises_clause, $.constrained_type],
+    [$.raises_clause, $.member_type],
+    [$.raises_clause, $.union_type],
+    [$.raises_clause],
   ],
 
   supertypes: $ => [
@@ -294,9 +301,26 @@ module.exports = grammar({
       $.class_definition,
       $.struct_definition,
       $.trait_definition,
+      $.extension_definition,
       $.decorated_definition,
       $.match_statement,
       $.comptime_statement,
+      $.mlir_region_statement,
+    ),
+
+    extension_definition: $ => seq(
+      '__extension',
+      field('target', $.type),
+      ':',
+      field('body', $._suite),
+    ),
+
+    mlir_region_statement: $ => seq(
+      '__mlir_region',
+      field('name', $.identifier),
+      field('parameters', $.parameters),
+      ':',
+      field('body', $._suite),
     ),
 
     comptime_statement: $ => seq(
@@ -428,6 +452,8 @@ module.exports = grammar({
       field('name', $.identifier),
       field('type_parameters', optional($.type_parameter)),
       field('parameters', $.parameters),
+      optional($.lambda_capture_list),
+      optional(seq('abi', field('abi_arguments', $.argument_list))),
       optional(choice(
         // raises only, no return type
         $.raises_clause,
@@ -438,22 +464,31 @@ module.exports = grammar({
         // return type then raises
         seq('->', field('return_type', $.type), $.raises_clause),
       )),
+      optional(repeat1($.where_clause)),
       ':',
       field('body', $._suite),
     ),
+
+    where_clause: $ => prec.left(seq(
+      'where',
+      commaSep1($.expression),
+    )),
 
     raises_clause: $ => seq(
       'raises',
       field('error_type', optional($.type)),
     ),
 
-    parameters: $ => seq(
+    parameters: $ => prec(1, seq(
       '(',
       optional($._parameters),
       ')',
-    ),
+    )),
 
-    lambda_parameters: $ => $._parameters,
+    lambda_parameters: $ => choice(
+      $.parameters,
+      $._parameters,
+    ),
 
     list_splat: $ => seq(
       '*',
@@ -506,7 +541,7 @@ module.exports = grammar({
       'struct',
       field('name', $.identifier),
       field('type_parameters', optional($.type_parameter)),
-      field('traits', optional($.argument_list)),
+      field('traits', optional($.trait_conformance_list)),
       ':',
       field('body', $._suite),
     ),
@@ -515,21 +550,43 @@ module.exports = grammar({
       'trait',
       field('name', $.identifier),
       field('type_parameters', optional($.type_parameter)),
-      field('traits', optional($.argument_list)),
+      field('traits', optional($.trait_conformance_list)),
       ':',
       field('body', $._suite),
     ),
 
-    type_parameter: $ => seq(
+    trait_conformance_list: $ => seq(
+      '(',
+      optional(commaSep1($.trait_conformance_item)),
+      optional(','),
+      ')',
+    ),
+
+    trait_conformance_item: $ => choice(
+      $.type,
+      repeat1($.where_clause),
+      seq($.type, repeat1($.where_clause)),
+    ),
+
+    type_parameter: $ => prec(1, seq(
       '[',
-      commaSep1(choice(
+      optional(commaSep1(choice(
         $.type,
+        $.typed_type_parameter,
         $.keyword_argument,
         $.infer_only_separator,
-      )),
+        $.positional_separator,
+      ))),
       optional(','),
       ']',
-    ),
+    )),
+
+    typed_type_parameter: $ => prec(1, seq(
+      field('name', $.identifier),
+      ':',
+      field('type', $.type),
+      optional(seq('=', field('default', $.expression))),
+    )),
 
     infer_only_separator: _ => '//',
 
@@ -696,7 +753,7 @@ module.exports = grammar({
       optional(','),
     ),
 
-    parameter: $ => choice(
+    parameter: $ => prec(1, choice(
       $.identifier,
       $.typed_parameter,
       $.default_parameter,
@@ -707,7 +764,7 @@ module.exports = grammar({
       $.positional_separator,
       $.dictionary_splat_pattern,
       $.mojo_parameter,
-    ),
+    )),
 
     mojo_parameter: $ => prec.dynamic(1, seq(
       field('convention', $.argument_convention),
@@ -719,8 +776,14 @@ module.exports = grammar({
     )),
 
     argument_convention: $ => choice(
+      'owned', 'borrowed', 'inout', 'mut', 'imm',
+      'read', 'out', 'var', 'deinit',
+      seq('ref', optional(seq('[', field('lifetime', $.identifier), ']'))),
+    ),
+
+    capture_convention: $ => choice(
       'owned', 'borrowed', 'inout', 'mut', 'read',
-      'out', 'var', 'deinit',
+      'imm', 'copy', 'var',
       seq('ref', optional(seq('[', field('lifetime', $.identifier), ']'))),
     ),
 
@@ -760,10 +823,10 @@ module.exports = grammar({
       field('value', $.expression),
     )),
 
-    list_splat_pattern: $ => seq(
+    list_splat_pattern: $ => prec(1, seq(
       '*',
       choice($.identifier, $.keyword_identifier, $.subscript, $.attribute),
-    ),
+    )),
 
     dictionary_splat_pattern: $ => seq(
       '**',
@@ -824,6 +887,8 @@ module.exports = grammar({
       $.generator_expression,
       $.ellipsis,
       alias($.list_splat_pattern, $.list_splat),
+      $.mlir_expression,
+      $.mlir_backtick_string,
     ),
 
     not_operator: $ => prec(PREC.not, seq(
@@ -905,6 +970,8 @@ module.exports = grammar({
     lambda: $ => prec(PREC.lambda, seq(
       'lambda',
       field('parameters', optional($.lambda_parameters)),
+      optional($.lambda_capture_list),
+      optional(seq('->', field('return_type', $.type))),
       ':',
       field('body', $.expression),
     )),
@@ -912,8 +979,31 @@ module.exports = grammar({
     lambda_within_for_in_clause: $ => seq(
       'lambda',
       field('parameters', optional($.lambda_parameters)),
+      optional($.lambda_capture_list),
+      optional(seq('->', field('return_type', $.type))),
       ':',
       field('body', $._expression_within_for_in_clause),
+    ),
+
+    lambda_capture_list: $ => seq(
+      '{',
+      optional(commaSep1($.lambda_capture)),
+      optional(','),
+      '}',
+    ),
+
+    lambda_capture: $ => choice(
+      field('convention', $.capture_convention),
+      field('name', $._capture_target),
+      seq(
+        field('convention', $.capture_convention),
+        field('name', $._capture_target),
+      ),
+    ),
+
+    _capture_target: $ => seq(
+      field('name', $.identifier),
+      optional('^'),
     ),
 
     assignment: $ => seq(
@@ -935,6 +1025,7 @@ module.exports = grammar({
     comptime_declaration: $ => seq(
       'comptime',
       field('name', $.identifier),
+      field('type_parameters', optional($.type_parameter)),
       optional(seq(':', field('type', $.type))),
       optional(seq('=', field('value', $._right_hand_side))),
     ),
@@ -1022,6 +1113,47 @@ module.exports = grammar({
 
     ellipsis: _ => '...',
 
+    mlir_expression: $ => choice(
+      seq('__mlir_type', choice($.mlir_dot_name, $.mlir_bracket)),
+      seq('__mlir_attr', choice($.mlir_dot_name, $.mlir_bracket)),
+      seq('__mlir_op', $.mlir_op_call),
+    ),
+
+    mlir_dot_name: $ => seq(
+      '.',
+      choice($.identifier, $.mlir_backtick_string),
+    ),
+
+    mlir_bracket: $ => seq(
+      '[',
+      optional(commaSep1(choice(
+        $.mlir_backtick_string,
+        $.expression,
+      ))),
+      optional(','),
+      ']',
+    ),
+
+    mlir_op_call: $ => seq(
+      '.',
+      $.mlir_backtick_string,
+      optional($.mlir_op_attributes),
+      field('arguments', $.argument_list),
+    ),
+
+    mlir_op_attributes: $ => seq(
+      '[',
+      optional(commaSep1($.keyword_argument)),
+      optional(','),
+      ']',
+    ),
+
+    mlir_backtick_string: _ => token(prec(1, seq(
+      '`',
+      /[^`]*/,
+      '`',
+    ))),
+
     call: $ => prec(PREC.call, seq(
       field('function', $.primary_expression),
       field('arguments', choice(
@@ -1048,6 +1180,7 @@ module.exports = grammar({
       $.constrained_type,
       $.member_type,
       $.ref_type,
+      $.function_type,
     ),
     splat_type: $ => prec(1, seq(choice('*', '**'), $.identifier)),
     ref_type: $ => prec(1, seq(
@@ -1057,6 +1190,26 @@ module.exports = grammar({
       ']',
       field('referent', $.type),
     )),
+    function_type: $ => prec.right(2, seq(
+      choice('def', 'fn'),
+      optional($.type_parameter),
+      field('parameters', $.parameters),
+      optional(field('capture_convention', choice('thin', 'closure', 'capturing', 'thick'))),
+      optional($.function_type_capture_list),
+      optional(seq('->', field('return_type', $.type))),
+      optional($.raises_clause),
+    )),
+
+    function_type_capture_list: $ => seq(
+      '[',
+      optional(commaSep1(choice(
+        '_',
+        $.identifier,
+        $.expression,
+      ))),
+      optional(','),
+      ']',
+    ),
     generic_type: $ => prec(1, seq(
       choice(
         $.identifier,
@@ -1069,7 +1222,7 @@ module.exports = grammar({
     member_type: $ => seq($.type, '.', $.identifier),
 
     keyword_argument: $ => seq(
-      field('name', choice($.identifier, $.keyword_identifier)),
+      field('name', choice($.identifier, $.keyword_identifier, $.mlir_backtick_string, $.string)),
       '=',
       field('value', $.expression),
     ),
@@ -1290,7 +1443,14 @@ module.exports = grammar({
         $.identifier,
       )),
       alias(
-        choice('type', 'match'),
+        choice(
+          'type',
+          'match',
+          'Self',
+          'origin_of',
+          'type_of',
+          'conforms_to',
+        ),
         $.identifier,
       ),
     ),
@@ -1308,8 +1468,8 @@ module.exports = grammar({
 
     line_continuation: _ => token(seq('\\', choice(seq(optional('\r'), '\n'), '\0'))),
 
-    positional_separator: _ => '/',
-    keyword_separator: _ => '*',
+positional_separator: _ => '/',
+keyword_separator: _ => '*',
   },
 });
 

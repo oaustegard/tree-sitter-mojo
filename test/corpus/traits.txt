@@ -34,8 +34,10 @@ trait Sortable(Movable):
 (module
   (trait_definition
     name: (identifier)
-    traits: (argument_list
-      (identifier))
+    traits: (trait_conformance_list
+      (trait_conformance_item
+        (type
+          (identifier))))
     body: (block
       (function_definition
         name: (identifier)

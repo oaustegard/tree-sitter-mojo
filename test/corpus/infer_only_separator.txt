@@ -7,23 +7,20 @@ def f[A: T, //, B: T](x: A) -> B:
 
 ---
 
+
 (module
   (function_definition
     name: (identifier)
     type_parameters: (type_parameter
-      (type
-        (constrained_type
-          (type
-            (identifier))
-          (type
-            (identifier))))
+      (typed_type_parameter
+        name: (identifier)
+        type: (type
+          (identifier)))
       (infer_only_separator)
-      (type
-        (constrained_type
-          (type
-            (identifier))
-          (type
-            (identifier)))))
+      (typed_type_parameter
+        name: (identifier)
+        type: (type
+          (identifier))))
     parameters: (parameters
       (typed_parameter
         (identifier)
@@ -43,16 +40,15 @@ fn write_to[W: Writer, //](self, mut writer: W):
 
 ---
 
+
 (module
   (function_definition
     name: (identifier)
     type_parameters: (type_parameter
-      (type
-        (constrained_type
-          (type
-            (identifier))
-          (type
-            (identifier))))
+      (typed_type_parameter
+        name: (identifier)
+        type: (type
+          (identifier)))
       (infer_only_separator))
     parameters: (parameters
       (identifier)
@@ -73,16 +69,15 @@ fn g[T: DType, //,](x: T):
 
 ---
 
+
 (module
   (function_definition
     name: (identifier)
     type_parameters: (type_parameter
-      (type
-        (constrained_type
-          (type
-            (identifier))
-          (type
-            (identifier))))
+      (typed_type_parameter
+        name: (identifier)
+        type: (type
+          (identifier)))
       (infer_only_separator))
     parameters: (parameters
       (typed_parameter
