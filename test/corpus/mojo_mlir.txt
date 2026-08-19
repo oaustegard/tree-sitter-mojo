@@ -1,0 +1,248 @@
+==================
+mlir type with backtick name
+==================
+
+var x: __mlir_type.`!kgen.pointer<i1>`
+var y: __mlir_type.`!kgen.scalar<f64>`
+
+---
+
+
+(module
+  (variable_declaration
+    name: (identifier)
+    type: (type
+      (mlir_expression
+        (mlir_dot_name
+          (mlir_backtick_string)))))
+  (variable_declaration
+    name: (identifier)
+    type: (type
+      (mlir_expression
+        (mlir_dot_name
+          (mlir_backtick_string))))))
+
+==================
+mlir type with bracket parts
+==================
+
+var t = __mlir_type[`!kgen.simd<`, 4, `xf64>`]
+
+---
+
+
+(module
+  (variable_declaration
+    name: (identifier)
+    value: (mlir_expression
+      (mlir_bracket
+        (string
+          (string_start)
+          (string_content)
+          (string_end))
+        (integer)
+        (string
+          (string_start)
+          (string_content)
+          (string_end))))))
+
+==================
+mlir attr with dot name and backtick value
+==================
+
+var a = __mlir_attr.`"fast"`
+var b = __mlir_attr.`0 : index`
+
+---
+
+
+(module
+  (variable_declaration
+    name: (identifier)
+    value: (mlir_expression
+      (mlir_dot_name
+        (mlir_backtick_string))))
+  (variable_declaration
+    name: (identifier)
+    value: (mlir_expression
+      (mlir_dot_name
+        (mlir_backtick_string)))))
+
+==================
+mlir op with attributes and operands
+==================
+
+var r = __mlir_op.`kgen.int_add`[_type=__mlir_type.`!kgen.int`](x, y)
+
+---
+
+
+(module
+  (variable_declaration
+    name: (identifier)
+    value: (mlir_expression
+      (mlir_op_call
+        (mlir_backtick_string)
+        (mlir_op_attributes
+          (keyword_argument
+            name: (identifier)
+            value: (mlir_expression
+              (mlir_dot_name
+                (mlir_backtick_string)))))
+        arguments: (argument_list
+          (identifier)
+          (identifier))))))
+
+==================
+mlir op with string-valued attribute
+==================
+
+var r2 = __mlir_op.`llvm.metadata`[_type=__mlir_attr.`"preserve-sign,preserve-sign"`](v)
+
+---
+
+
+(module
+  (variable_declaration
+    name: (identifier)
+    value: (mlir_expression
+      (mlir_op_call
+        (mlir_backtick_string)
+        (mlir_op_attributes
+          (keyword_argument
+            name: (identifier)
+            value: (mlir_expression
+              (mlir_dot_name
+                (mlir_backtick_string)))))
+        arguments: (argument_list
+          (identifier))))))
+
+==================
+mlir region statement
+==================
+
+__mlir_region loop_body(i: __mlir_type.index):
+    __mlir_op.`hlcf.continue`(__mlir_op.`index.add`(i, one))
+
+---
+
+
+(module
+  (mlir_region_statement
+    name: (identifier)
+    parameters: (parameters
+      (typed_parameter
+        (identifier)
+        type: (type
+          (mlir_expression
+            (mlir_dot_name
+              (identifier))))))
+    body: (block
+      (mlir_expression
+        (mlir_op_call
+          (mlir_backtick_string)
+          arguments: (argument_list
+            (mlir_expression
+              (mlir_op_call
+                (mlir_backtick_string)
+                arguments: (argument_list
+                  (identifier)
+                  (identifier))))))))))
+
+==================
+mlir multiline backtick attribute
+==================
+
+@__llvm_metadata(
+    `llvm.denormal_fp_math`=__mlir_attr.`"preserve-sign,preserve-sign"`
+)
+def fn_denorm_fp():
+    pass
+
+---
+
+
+(module
+  (decorated_definition
+    (decorator
+      (call
+        function: (identifier)
+        arguments: (argument_list
+          (keyword_argument
+            name: (string
+              (string_start)
+              (string_content)
+              (string_end))
+            value: (mlir_expression
+              (mlir_dot_name
+                (mlir_backtick_string)))))))
+    definition: (function_definition
+      name: (identifier)
+      parameters: (parameters)
+      body: (block
+        (pass_statement)))))
+
+==================
+backtick string as keyword argument name
+==================
+
+var m = __mlir_op.`kgen.op`[`llvm.attr`=__mlir_attr.`"ieee"`](arg)
+
+---
+
+
+(module
+  (variable_declaration
+    name: (identifier)
+    value: (mlir_expression
+      (mlir_op_call
+        (mlir_backtick_string)
+        (mlir_op_attributes
+          (keyword_argument
+            name: (string
+              (string_start)
+              (string_content)
+              (string_end))
+            value: (mlir_expression
+              (mlir_dot_name
+                (mlir_backtick_string)))))
+        arguments: (argument_list
+          (identifier))))))
+
+==================
+mlir region with typed parameters
+==================
+
+def build():
+    __mlir_region outer(i: __mlir_type.index, bound: __mlir_type.index):
+        __mlir_op.`hlcf.continue`(i)
+
+---
+
+
+(module
+  (function_definition
+    name: (identifier)
+    parameters: (parameters)
+    body: (block
+      (mlir_region_statement
+        name: (identifier)
+        parameters: (parameters
+          (typed_parameter
+            (identifier)
+            type: (type
+              (mlir_expression
+                (mlir_dot_name
+                  (identifier)))))
+          (typed_parameter
+            (identifier)
+            type: (type
+              (mlir_expression
+                (mlir_dot_name
+                  (identifier))))))
+        body: (block
+          (mlir_expression
+            (mlir_op_call
+              (mlir_backtick_string)
+              arguments: (argument_list
+                (identifier)))))))))

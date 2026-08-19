@@ -1,0 +1,357 @@
+==================
+function type in type bound
+==================
+
+def callInt[T: def(x: Int) -> Int, //](f: T, arg: Int):
+    print(f(arg))
+
+---
+
+
+(module
+  (function_definition
+    name: (identifier)
+    type_parameters: (type_parameter
+      (typed_type_parameter
+        name: (identifier)
+        type: (type
+          (function_type
+            parameters: (parameters
+              (typed_parameter
+                (identifier)
+                type: (type
+                  (identifier))))
+            return_type: (type
+              (identifier)))))
+      (infer_only_separator))
+    parameters: (parameters
+      (typed_parameter
+        (identifier)
+        type: (type
+          (identifier)))
+      (typed_parameter
+        (identifier)
+        type: (type
+          (identifier))))
+    body: (block
+      (call
+        function: (identifier)
+        arguments: (argument_list
+          (call
+            function: (identifier)
+            arguments: (argument_list
+              (identifier))))))))
+
+==================
+function type with capture convention
+==================
+
+def signature_capture[a: Int, f: def[b: Int]() thin -> TwoParams[a, b]]():
+    _ = f[2]()
+
+---
+
+
+(module
+  (function_definition
+    name: (identifier)
+    type_parameters: (type_parameter
+      (typed_type_parameter
+        name: (identifier)
+        type: (type
+          (identifier)))
+      (typed_type_parameter
+        name: (identifier)
+        type: (type
+          (function_type
+            (type_parameter
+              (typed_type_parameter
+                name: (identifier)
+                type: (type
+                  (identifier))))
+            parameters: (parameters)
+            return_type: (type
+              (generic_type
+                (identifier)
+                (type_parameter
+                  (type
+                    (identifier))
+                  (type
+                    (identifier)))))))))
+    parameters: (parameters)
+    body: (block
+      (assignment
+        left: (identifier)
+        right: (call
+          function: (subscript
+            value: (identifier)
+            subscript: (integer))
+          arguments: (argument_list))))))
+
+==================
+lambda with capture list and return type
+==================
+
+def addBase(base: Int):
+    callInt(lambda (x: Int) {imm base} -> Int: x + base, 5)
+
+---
+
+
+(module
+  (function_definition
+    name: (identifier)
+    parameters: (parameters
+      (typed_parameter
+        (identifier)
+        type: (type
+          (identifier))))
+    body: (block
+      (call
+        function: (identifier)
+        arguments: (argument_list
+          (lambda
+            parameters: (lambda_parameters
+              (parameters
+                (typed_parameter
+                  (identifier)
+                  type: (type
+                    (identifier)))))
+            (lambda_capture_list
+              (lambda_capture
+                convention: (capture_convention)
+                name: (identifier)))
+            return_type: (type
+              (identifier))
+            body: (binary_operator
+              left: (identifier)
+              right: (identifier)))
+          (integer))))))
+
+==================
+lambda with empty capture list
+==================
+
+def f():
+    return (lambda (x: Int) {} -> Int: x + N)(3)
+
+---
+
+
+(module
+  (function_definition
+    name: (identifier)
+    parameters: (parameters)
+    body: (block
+      (return_statement
+        (call
+          function: (parenthesized_expression
+            (lambda
+              parameters: (lambda_parameters
+                (parameters
+                  (typed_parameter
+                    (identifier)
+                    type: (type
+                      (identifier)))))
+              (lambda_capture_list)
+              return_type: (type
+                (identifier))
+              body: (binary_operator
+                left: (identifier)
+                right: (identifier))))
+          arguments: (argument_list
+            (integer)))))))
+
+==================
+nested def closure with capture list
+==================
+
+def make_closure(x: Int):
+    def my_closure(y: Int) {var x} -> Int:
+        return x + y
+
+---
+
+
+(module
+  (function_definition
+    name: (identifier)
+    parameters: (parameters
+      (typed_parameter
+        (identifier)
+        type: (type
+          (identifier))))
+    body: (block
+      (function_definition
+        name: (identifier)
+        parameters: (parameters
+          (typed_parameter
+            (identifier)
+            type: (type
+              (identifier))))
+        (lambda_capture_list
+          (lambda_capture
+            convention: (capture_convention)
+            name: (identifier)))
+        return_type: (type
+          (identifier))
+        body: (block
+          (return_statement
+            (binary_operator
+              left: (identifier)
+              right: (identifier))))))))
+
+==================
+def with trailing where clause
+==================
+
+def static_label_type_of_value[T: AnyType](x: T) -> String where conforms_to(T, StaticLabel):
+    return x
+
+---
+
+
+(module
+  (function_definition
+    name: (identifier)
+    type_parameters: (type_parameter
+      (typed_type_parameter
+        name: (identifier)
+        type: (type
+          (identifier))))
+    parameters: (parameters
+      (typed_parameter
+        (identifier)
+        type: (type
+          (identifier))))
+    return_type: (type
+      (identifier))
+    (where_clause
+      (call
+        function: (identifier)
+        arguments: (argument_list
+          (identifier)
+          (identifier))))
+    body: (block
+      (return_statement
+        (identifier)))))
+
+==================
+struct with where clause in trait list
+==================
+
+struct MyBoolable(Movable where False):
+    pass
+
+---
+
+
+(module
+  (struct_definition
+    name: (identifier)
+    traits: (trait_conformance_list
+      (trait_conformance_item
+        (type
+          (identifier))
+        (where_clause
+          (false))))
+    body: (block
+      (pass_statement))))
+
+==================
+Self keyword in type position
+==================
+
+trait Stringable:
+    def __str__(self) -> String:
+        ...
+
+def f(self: Self) -> Self:
+    return self
+
+---
+
+
+(module
+  (trait_definition
+    name: (identifier)
+    body: (block
+      (function_definition
+        name: (identifier)
+        parameters: (parameters
+          (identifier))
+        return_type: (type
+          (identifier))
+        body: (block
+          (ellipsis)))))
+  (function_definition
+    name: (identifier)
+    parameters: (parameters
+      (typed_parameter
+        (identifier)
+        type: (type
+          (identifier))))
+    return_type: (type
+      (identifier))
+    body: (block
+      (return_statement
+        (identifier)))))
+
+==================
+__extension block
+==================
+
+__extension Spaceship:
+    def fly_to(mut self: Spaceship, new_location: Int):
+        pass
+
+---
+
+
+(module
+  (extension_definition
+    target: (type
+      (identifier))
+    body: (block
+      (function_definition
+        name: (identifier)
+        parameters: (parameters
+          (mojo_parameter
+            convention: (argument_convention)
+            name: (identifier)
+            type: (type
+              (identifier)))
+          (typed_parameter
+            (identifier)
+            type: (type
+              (identifier))))
+        body: (block
+          (pass_statement))))))
+
+==================
+parametric comptime declaration
+==================
+
+comptime idInt[x: Int]: Int = x
+comptime emptyParams[]: Int = 89
+
+---
+
+
+(module
+  (comptime_declaration
+    name: (identifier)
+    type_parameters: (type_parameter
+      (typed_type_parameter
+        name: (identifier)
+        type: (type
+          (identifier))))
+    type: (type
+      (identifier))
+    value: (identifier))
+  (comptime_declaration
+    name: (identifier)
+    type_parameters: (type_parameter)
+    type: (type
+      (identifier))
+    value: (integer)))

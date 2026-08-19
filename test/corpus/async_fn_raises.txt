@@ -1,8 +1,8 @@
 ==================
-async fn with raises clause and return type
+async def with raises clause and return type
 ==================
 
-async fn fetch() raises -> String:
+async def fetch() raises -> String:
     pass
 
 ---

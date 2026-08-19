@@ -7,23 +7,20 @@ def f[A: T, //, B: T](x: A) -> B:
 
 ---
 
+
 (module
   (function_definition
     name: (identifier)
     type_parameters: (type_parameter
-      (type
-        (constrained_type
-          (type
-            (identifier))
-          (type
-            (identifier))))
+      (typed_type_parameter
+        name: (identifier)
+        type: (type
+          (identifier)))
       (infer_only_separator)
-      (type
-        (constrained_type
-          (type
-            (identifier))
-          (type
-            (identifier)))))
+      (typed_type_parameter
+        name: (identifier)
+        type: (type
+          (identifier))))
     parameters: (parameters
       (typed_parameter
         (identifier)
@@ -35,24 +32,23 @@ def f[A: T, //, B: T](x: A) -> B:
       (pass_statement))))
 
 ==================
-trailing infer-only marker // in fn [...] parameter list
+trailing infer-only marker // in def [...] parameter list
 ==================
 
-fn write_to[W: Writer, //](self, mut writer: W):
+def write_to[W: Writer, //](self, mut writer: W):
     pass
 
 ---
+
 
 (module
   (function_definition
     name: (identifier)
     type_parameters: (type_parameter
-      (type
-        (constrained_type
-          (type
-            (identifier))
-          (type
-            (identifier))))
+      (typed_type_parameter
+        name: (identifier)
+        type: (type
+          (identifier)))
       (infer_only_separator))
     parameters: (parameters
       (identifier)
@@ -68,21 +64,20 @@ fn write_to[W: Writer, //](self, mut writer: W):
 infer-only marker followed by trailing comma
 ==================
 
-fn g[T: DType, //,](x: T):
+def g[T: DType, //,](x: T):
     pass
 
 ---
+
 
 (module
   (function_definition
     name: (identifier)
     type_parameters: (type_parameter
-      (type
-        (constrained_type
-          (type
-            (identifier))
-          (type
-            (identifier))))
+      (typed_type_parameter
+        name: (identifier)
+        type: (type
+          (identifier)))
       (infer_only_separator))
     parameters: (parameters
       (typed_parameter

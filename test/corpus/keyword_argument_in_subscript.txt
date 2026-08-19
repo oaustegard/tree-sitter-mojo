@@ -2,21 +2,20 @@
 keyword argument inside parametric subscript
 ==================
 
-fn f[T: DType](x: P[mut=True, T]):
+def f[T: DType](x: P[mut=True, T]):
     pass
 
 ---
+
 
 (module
   (function_definition
     name: (identifier)
     type_parameters: (type_parameter
-      (type
-        (constrained_type
-          (type
-            (identifier))
-          (type
-            (identifier)))))
+      (typed_type_parameter
+        name: (identifier)
+        type: (type
+          (identifier))))
     parameters: (parameters
       (typed_parameter
         (identifier)

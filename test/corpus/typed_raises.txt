@@ -2,7 +2,7 @@
 typed raises only, no return type
 ==================
 
-fn f() raises ErrorType:
+def f() raises ErrorType:
     pass
 
 ---
@@ -21,7 +21,7 @@ fn f() raises ErrorType:
 typed raises before return type
 ==================
 
-fn f() raises ErrorType -> String:
+def f() raises ErrorType -> String:
     pass
 
 ---
@@ -42,7 +42,7 @@ fn f() raises ErrorType -> String:
 typed raises after return type
 ==================
 
-fn f() -> String raises ErrorType:
+def f() -> String raises ErrorType:
     pass
 
 ---
@@ -64,7 +64,7 @@ typed raises in struct method
 ==================
 
 struct S:
-    fn m(self, x: Int) raises MyErr -> String:
+    def m(self, x: Int) raises MyErr -> String:
         pass
 
 ---
@@ -93,7 +93,7 @@ struct S:
 bare raises (regression guard)
 ==================
 
-fn f() raises:
+def f() raises:
     pass
 
 ---
