@@ -177,8 +177,43 @@
   "borrowed"
   "inout"
   "mut"
+  "imm"
   "read"
   "ref"
   "out"
   "deinit"
+  "copy"
+  "capturing"
+  "thin"
+  "closure"
+  "thick"
 ] @keyword.modifier
+
+; Inline MLIR syntax (__mlir_type / __mlir_attr / __mlir_op / __mlir_region)
+
+(mlir_region_statement
+  "__mlir_region" @keyword)
+(mlir_region_statement
+  name: (identifier) @function)
+
+(mlir_expression
+  "__mlir_type" @keyword)
+(mlir_expression
+  "__mlir_attr" @keyword)
+(mlir_expression
+  "__mlir_op" @keyword)
+
+(mlir_backtick_string) @string
+
+(mlir_op_attributes
+  (keyword_argument
+    name: (mlir_backtick_string) @property))
+
+(mlir_op_attributes
+  (keyword_argument
+    name: (string) @property))
+
+(typed_type_parameter
+  name: (identifier) @variable.parameter)
+
+(function_type_capture_list) @punctuation.special
