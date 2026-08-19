@@ -2,7 +2,7 @@
 var convention on typed parameter
 ==================
 
-fn f(var x: Int):
+def f(var x: Int):
     pass
 
 ---

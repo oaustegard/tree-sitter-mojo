@@ -32,10 +32,10 @@ def f[A: T, //, B: T](x: A) -> B:
       (pass_statement))))
 
 ==================
-trailing infer-only marker // in fn [...] parameter list
+trailing infer-only marker // in def [...] parameter list
 ==================
 
-fn write_to[W: Writer, //](self, mut writer: W):
+def write_to[W: Writer, //](self, mut writer: W):
     pass
 
 ---
@@ -64,7 +64,7 @@ fn write_to[W: Writer, //](self, mut writer: W):
 infer-only marker followed by trailing comma
 ==================
 
-fn g[T: DType, //,](x: T):
+def g[T: DType, //,](x: T):
     pass
 
 ---

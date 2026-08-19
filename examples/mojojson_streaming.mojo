@@ -29,7 +29,7 @@ struct JsonEventType:
     """Types of events emitted by the streaming parser."""
     var value: UInt8
 
-    fn __init__(out self, value: UInt8):
+    def __init__(out self, value: UInt8):
         self.value = value
 
     alias OBJECT_START = JsonEventType(1)   # {
@@ -45,10 +45,10 @@ struct JsonEventType:
     alias NULL = JsonEventType(11)          # null
     alias ERROR = JsonEventType(255)        # Parse error
 
-    fn __eq__(self, other: Self) -> Bool:
+    def __eq__(self, other: Self) -> Bool:
         return self.value == other.value
 
-    fn __ne__(self, other: Self) -> Bool:
+    def __ne__(self, other: Self) -> Bool:
         return self.value != other.value
 
 
@@ -60,28 +60,28 @@ struct JsonEvent(Movable, Copyable):
     var float_value: Float64
     var depth: Int  # Nesting depth
 
-    fn __init__(out self, type: JsonEventType):
+    def __init__(out self, type: JsonEventType):
         self.type = type
         self.string_value = String("")
         self.int_value = 0
         self.float_value = 0.0
         self.depth = 0
 
-    fn __init__(out self, type: JsonEventType, string_value: String, int_value: Int64, float_value: Float64, depth: Int):
+    def __init__(out self, type: JsonEventType, string_value: String, int_value: Int64, float_value: Float64, depth: Int):
         self.type = type
         self.string_value = string_value
         self.int_value = int_value
         self.float_value = float_value
         self.depth = depth
 
-    fn __copyinit__(out self, existing: Self):
+    def __copyinit__(out self, existing: Self):
         self.type = existing.type
         self.string_value = existing.string_value
         self.int_value = existing.int_value
         self.float_value = existing.float_value
         self.depth = existing.depth
 
-    fn __moveinit__(out self, deinit existing: Self):
+    def __moveinit__(out self, deinit existing: Self):
         self.type = existing.type
         self.string_value = existing.string_value^
         self.int_value = existing.int_value
@@ -89,51 +89,51 @@ struct JsonEvent(Movable, Copyable):
         self.depth = existing.depth
 
     @staticmethod
-    fn object_start(depth: Int) -> Self:
+    def object_start(depth: Int) -> Self:
         return JsonEvent(JsonEventType.OBJECT_START, String(""), 0, 0.0, depth)
 
     @staticmethod
-    fn object_end(depth: Int) -> Self:
+    def object_end(depth: Int) -> Self:
         return JsonEvent(JsonEventType.OBJECT_END, String(""), 0, 0.0, depth)
 
     @staticmethod
-    fn array_start(depth: Int) -> Self:
+    def array_start(depth: Int) -> Self:
         return JsonEvent(JsonEventType.ARRAY_START, String(""), 0, 0.0, depth)
 
     @staticmethod
-    fn array_end(depth: Int) -> Self:
+    def array_end(depth: Int) -> Self:
         return JsonEvent(JsonEventType.ARRAY_END, String(""), 0, 0.0, depth)
 
     @staticmethod
-    fn key(s: String, depth: Int) -> Self:
+    def key(s: String, depth: Int) -> Self:
         return JsonEvent(JsonEventType.KEY, s, 0, 0.0, depth)
 
     @staticmethod
-    fn string(s: String, depth: Int) -> Self:
+    def string(s: String, depth: Int) -> Self:
         return JsonEvent(JsonEventType.STRING, s, 0, 0.0, depth)
 
     @staticmethod
-    fn int_val(v: Int64, depth: Int) -> Self:
+    def int_val(v: Int64, depth: Int) -> Self:
         return JsonEvent(JsonEventType.INT, String(""), v, 0.0, depth)
 
     @staticmethod
-    fn float_val(v: Float64, depth: Int) -> Self:
+    def float_val(v: Float64, depth: Int) -> Self:
         return JsonEvent(JsonEventType.FLOAT, String(""), 0, v, depth)
 
     @staticmethod
-    fn bool_true(depth: Int) -> Self:
+    def bool_true(depth: Int) -> Self:
         return JsonEvent(JsonEventType.BOOL_TRUE, String(""), 0, 0.0, depth)
 
     @staticmethod
-    fn bool_false(depth: Int) -> Self:
+    def bool_false(depth: Int) -> Self:
         return JsonEvent(JsonEventType.BOOL_FALSE, String(""), 0, 0.0, depth)
 
     @staticmethod
-    fn null_val(depth: Int) -> Self:
+    def null_val(depth: Int) -> Self:
         return JsonEvent(JsonEventType.NULL, String(""), 0, 0.0, depth)
 
     @staticmethod
-    fn error(msg: String) -> Self:
+    def error(msg: String) -> Self:
         return JsonEvent(JsonEventType.ERROR, msg, 0, 0.0, 0)
 
 
@@ -142,7 +142,7 @@ struct ParserState:
     """Internal state of the streaming parser."""
     var value: UInt8
 
-    fn __init__(out self, value: UInt8):
+    def __init__(out self, value: UInt8):
         self.value = value
 
     alias READY = ParserState(0)          # Ready for any value
@@ -156,7 +156,7 @@ struct ParserState:
     alias AFTER_KEY = ParserState(8)      # After object key, expecting :
     alias ERROR = ParserState(255)        # Error state
 
-    fn __eq__(self, other: Self) -> Bool:
+    def __eq__(self, other: Self) -> Bool:
         return self.value == other.value
 
 
@@ -174,7 +174,7 @@ struct StreamingParser:
     var expect_key: Bool        # In object, expecting key next
     var keyword_pos: Int        # Position in keyword (true/false/null)
 
-    fn __init__(out self):
+    def __init__(out self):
         self.state = ParserState.READY
         self.buffer = String("")
         self.depth = 0
@@ -182,7 +182,7 @@ struct StreamingParser:
         self.expect_key = False
         self.keyword_pos = 0
 
-    fn reset(mut self):
+    def reset(mut self):
         """Reset parser to initial state."""
         self.state = ParserState.READY
         self.buffer = String("")
@@ -191,7 +191,7 @@ struct StreamingParser:
         self.expect_key = False
         self.keyword_pos = 0
 
-    fn feed(mut self, data: String) -> List[JsonEvent]:
+    def feed(mut self, data: String) -> List[JsonEvent]:
         """
         Process a chunk of JSON data and return events.
 
@@ -233,10 +233,10 @@ struct StreamingParser:
 
         return events^
 
-    fn _is_whitespace(self, c: UInt8) -> Bool:
+    def _is_whitespace(self, c: UInt8) -> Bool:
         return c == ord(' ') or c == ord('\t') or c == ord('\n') or c == ord('\r')
 
-    fn _handle_ready(mut self, ptr: UnsafePointer[UInt8], start: Int, n: Int, mut events: List[JsonEvent]) -> Int:
+    def _handle_ready(mut self, ptr: UnsafePointer[UInt8], start: Int, n: Int, mut events: List[JsonEvent]) -> Int:
         """Handle READY state - expecting a value."""
         var i = start
 
@@ -311,7 +311,7 @@ struct StreamingParser:
             self.state = ParserState.ERROR
             return i + 1
 
-    fn _handle_string(mut self, ptr: UnsafePointer[UInt8], start: Int, n: Int, mut events: List[JsonEvent]) -> Int:
+    def _handle_string(mut self, ptr: UnsafePointer[UInt8], start: Int, n: Int, mut events: List[JsonEvent]) -> Int:
         """Handle IN_STRING state - reading string content."""
         var i = start
 
@@ -340,7 +340,7 @@ struct StreamingParser:
 
         return i
 
-    fn _handle_string_escape(mut self, ptr: UnsafePointer[UInt8], start: Int, n: Int, mut events: List[JsonEvent]) -> Int:
+    def _handle_string_escape(mut self, ptr: UnsafePointer[UInt8], start: Int, n: Int, mut events: List[JsonEvent]) -> Int:
         """Handle escape sequence in string."""
         if start >= n:
             return start
@@ -373,7 +373,7 @@ struct StreamingParser:
         self.state = ParserState.IN_STRING
         return start + 1
 
-    fn _parse_int_simple(self, s: String) -> Int64:
+    def _parse_int_simple(self, s: String) -> Int64:
         """Simple integer parser without raising."""
         var result: Int64 = 0
         var negative = False
@@ -395,7 +395,7 @@ struct StreamingParser:
 
         return -result if negative else result
 
-    fn _parse_float_simple(self, s: String) -> Float64:
+    def _parse_float_simple(self, s: String) -> Float64:
         """Simple float parser without raising."""
         # Parse integer part
         var integer_part: Float64 = 0.0
@@ -457,7 +457,7 @@ struct StreamingParser:
 
         return result
 
-    fn _handle_number(mut self, ptr: UnsafePointer[UInt8], start: Int, n: Int, mut events: List[JsonEvent]) -> Int:
+    def _handle_number(mut self, ptr: UnsafePointer[UInt8], start: Int, n: Int, mut events: List[JsonEvent]) -> Int:
         """Handle IN_NUMBER state - reading number."""
         var i = start
         var is_float = False
@@ -487,7 +487,7 @@ struct StreamingParser:
 
         return i
 
-    fn _handle_keyword(mut self, ptr: UnsafePointer[UInt8], start: Int, n: Int, mut events: List[JsonEvent], keyword: String, event_type: JsonEventType) -> Int:
+    def _handle_keyword(mut self, ptr: UnsafePointer[UInt8], start: Int, n: Int, mut events: List[JsonEvent], keyword: String, event_type: JsonEventType) -> Int:
         """Handle keyword parsing (true/false/null)."""
         var i = start
         var kw_ptr = keyword.unsafe_ptr()
@@ -516,7 +516,7 @@ struct StreamingParser:
 
         return i
 
-    fn _handle_after_value(mut self, ptr: UnsafePointer[UInt8], start: Int, n: Int, mut events: List[JsonEvent]) -> Int:
+    def _handle_after_value(mut self, ptr: UnsafePointer[UInt8], start: Int, n: Int, mut events: List[JsonEvent]) -> Int:
         """Handle AFTER_VALUE state - expecting comma, ] or }."""
         var i = start
 
@@ -555,7 +555,7 @@ struct StreamingParser:
             self.state = ParserState.ERROR
             return i + 1
 
-    fn _handle_after_key(mut self, ptr: UnsafePointer[UInt8], start: Int, n: Int, mut events: List[JsonEvent]) -> Int:
+    def _handle_after_key(mut self, ptr: UnsafePointer[UInt8], start: Int, n: Int, mut events: List[JsonEvent]) -> Int:
         """Handle AFTER_KEY state - expecting colon."""
         var i = start
 
@@ -582,7 +582,7 @@ struct StreamingParser:
 # =============================================================================
 
 
-fn parse_streaming(json: String) -> List[JsonEvent]:
+def parse_streaming(json: String) -> List[JsonEvent]:
     """
     Parse JSON string and return all events.
 
@@ -600,7 +600,7 @@ fn parse_streaming(json: String) -> List[JsonEvent]:
     return parser.feed(json)
 
 
-fn count_elements(json: String) -> Int:
+def count_elements(json: String) -> Int:
     """
     Count total number of elements in JSON using streaming parser.
 
@@ -618,7 +618,7 @@ fn count_elements(json: String) -> Int:
     return count
 
 
-fn find_keys_at_depth(json: String, target_depth: Int) -> List[String]:
+def find_keys_at_depth(json: String, target_depth: Int) -> List[String]:
     """
     Find all object keys at a specific nesting depth.
 

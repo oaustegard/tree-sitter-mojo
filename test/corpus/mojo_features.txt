@@ -202,7 +202,7 @@ def make_closure(x: Int):
               right: (identifier))))))))
 
 ==================
-fn with trailing where clause
+def with trailing where clause
 ==================
 
 def static_label_type_of_value[T: AnyType](x: T) -> String where conforms_to(T, StaticLabel):
@@ -263,7 +263,7 @@ Self keyword in type position
 ==================
 
 trait Stringable:
-    fn __str__(self) -> String:
+    def __str__(self) -> String:
         ...
 
 def f(self: Self) -> Self:

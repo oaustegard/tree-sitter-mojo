@@ -1712,17 +1712,8 @@
           ]
         },
         {
-          "type": "CHOICE",
-          "members": [
-            {
-              "type": "STRING",
-              "value": "def"
-            },
-            {
-              "type": "STRING",
-              "value": "fn"
-            }
-          ]
+          "type": "STRING",
+          "value": "def"
         },
         {
           "type": "FIELD",
@@ -6464,17 +6455,8 @@
         "type": "SEQ",
         "members": [
           {
-            "type": "CHOICE",
-            "members": [
-              {
-                "type": "STRING",
-                "value": "def"
-              },
-              {
-                "type": "STRING",
-                "value": "fn"
-              }
-            ]
+            "type": "STRING",
+            "value": "def"
           },
           {
             "type": "CHOICE",

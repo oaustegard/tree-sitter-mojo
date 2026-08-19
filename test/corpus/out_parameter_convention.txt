@@ -2,7 +2,7 @@
 out convention on non-self typed parameter
 ==================
 
-fn f(out result: Int):
+def f(out result: Int):
     pass
 
 ---

@@ -42,7 +42,7 @@ def parse(s: String) raises -> Int:
 raises after return type
 ==================
 
-fn foo() -> None raises:
+def foo() -> None raises:
     pass
 
 ---
@@ -58,10 +58,10 @@ fn foo() -> None raises:
       (pass_statement))))
 
 ==================
-fn with no raises still parses
+def with no raises still parses
 ==================
 
-fn bar() -> Int:
+def bar() -> Int:
     pass
 
 ---

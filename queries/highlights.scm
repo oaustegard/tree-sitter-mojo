@@ -155,7 +155,6 @@
 ; `raises` in raises_clause, etc.), so literal-token highlighting fires.
 
 [
-  "fn"
   "var"
   "struct"
   "trait"

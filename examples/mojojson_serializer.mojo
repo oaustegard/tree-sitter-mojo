@@ -54,14 +54,14 @@ struct SerializerConfig(Copyable, Movable):
     var escape_forward_slash: Bool
     """Whether to escape forward slashes (for HTML embedding)."""
 
-    fn __init__(out self):
+    def __init__(out self):
         """Create default configuration (compact output)."""
         self.indent = ""
         self.sort_keys = False
         self.escape_unicode = False
         self.escape_forward_slash = False
 
-    fn __init__(
+    def __init__(
         out self,
         indent: String = "",
         sort_keys: Bool = False,
@@ -74,31 +74,31 @@ struct SerializerConfig(Copyable, Movable):
         self.escape_unicode = escape_unicode
         self.escape_forward_slash = escape_forward_slash
 
-    fn __copyinit__(out self, other: Self):
+    def __copyinit__(out self, other: Self):
         """Copy constructor."""
         self.indent = other.indent
         self.sort_keys = other.sort_keys
         self.escape_unicode = other.escape_unicode
         self.escape_forward_slash = other.escape_forward_slash
 
-    fn __moveinit__(out self, deinit other: Self):
+    def __moveinit__(out self, deinit other: Self):
         """Move constructor."""
         self.indent = other.indent^
         self.sort_keys = other.sort_keys
         self.escape_unicode = other.escape_unicode
         self.escape_forward_slash = other.escape_forward_slash
 
-    fn copy(self) -> Self:
+    def copy(self) -> Self:
         """Create a copy of this config."""
         return Self(self.indent, self.sort_keys, self.escape_unicode, self.escape_forward_slash)
 
     @staticmethod
-    fn compact() -> Self:
+    def compact() -> Self:
         """Create compact serializer configuration."""
         return SerializerConfig(indent="")
 
     @staticmethod
-    fn pretty(indent: String = "  ") -> Self:
+    def pretty(indent: String = "  ") -> Self:
         """Create pretty-print serializer configuration."""
         return SerializerConfig(indent=indent)
 
@@ -113,11 +113,11 @@ struct JsonSerializer:
     var config: SerializerConfig
     """Serialization configuration."""
 
-    fn __init__(out self):
+    def __init__(out self):
         """Create serializer with default configuration."""
         self.config = SerializerConfig(indent="")
 
-    fn __init__(out self, config: SerializerConfig):
+    def __init__(out self, config: SerializerConfig):
         """Create serializer with custom configuration."""
         self.config = config.copy()
 
@@ -125,7 +125,7 @@ struct JsonSerializer:
     # Public interface
     # ============================================================
 
-    fn serialize(self, value: JsonValue) raises -> String:
+    def serialize(self, value: JsonValue) raises -> String:
         """
         Serialize a JsonValue to a JSON string.
 
@@ -144,7 +144,7 @@ struct JsonSerializer:
     # Compact serialization
     # ============================================================
 
-    fn _serialize_compact(self, value: JsonValue) raises -> String:
+    def _serialize_compact(self, value: JsonValue) raises -> String:
         """Serialize to compact JSON (no whitespace)."""
         if value.is_null():
             return "null"
@@ -166,7 +166,7 @@ struct JsonSerializer:
         else:
             return "null"
 
-    fn _serialize_array_compact(self, arr: List[JsonValue]) raises -> String:
+    def _serialize_array_compact(self, arr: List[JsonValue]) raises -> String:
         """Serialize array to compact JSON."""
         var result = String("[")
         for i in range(len(arr)):
@@ -176,7 +176,7 @@ struct JsonSerializer:
         result += "]"
         return result
 
-    fn _serialize_object_compact(self, obj: Dict[String, JsonValue]) raises -> String:
+    def _serialize_object_compact(self, obj: Dict[String, JsonValue]) raises -> String:
         """Serialize object to compact JSON."""
         var result = String("{")
 
@@ -214,7 +214,7 @@ struct JsonSerializer:
     # Pretty serialization
     # ============================================================
 
-    fn _serialize_pretty(self, value: JsonValue, depth: Int) raises -> String:
+    def _serialize_pretty(self, value: JsonValue, depth: Int) raises -> String:
         """Serialize to pretty-printed JSON."""
         if value.is_null():
             return "null"
@@ -236,7 +236,7 @@ struct JsonSerializer:
         else:
             return "null"
 
-    fn _serialize_array_pretty(self, arr: List[JsonValue], depth: Int) raises -> String:
+    def _serialize_array_pretty(self, arr: List[JsonValue], depth: Int) raises -> String:
         """Serialize array with pretty printing."""
         if len(arr) == 0:
             return "[]"
@@ -255,7 +255,7 @@ struct JsonSerializer:
         result += "]"
         return result
 
-    fn _serialize_object_pretty(self, obj: Dict[String, JsonValue], depth: Int) raises -> String:
+    def _serialize_object_pretty(self, obj: Dict[String, JsonValue], depth: Int) raises -> String:
         """Serialize object with pretty printing."""
         if len(obj) == 0:
             return "{}"
@@ -293,7 +293,7 @@ struct JsonSerializer:
         result += "}"
         return result
 
-    fn _make_indent(self, depth: Int) -> String:
+    def _make_indent(self, depth: Int) -> String:
         """Create indentation string for given depth."""
         var result = String("")
         for _ in range(depth):
@@ -304,7 +304,7 @@ struct JsonSerializer:
     # String formatting
     # ============================================================
 
-    fn _escape_string(self, s: String) -> String:
+    def _escape_string(self, s: String) -> String:
         """Escape string for JSON output."""
         var result = String('"')
 
@@ -348,14 +348,14 @@ struct JsonSerializer:
         result += '"'
         return result
 
-    fn _hex_digit(self, value: Int) -> String:
+    def _hex_digit(self, value: Int) -> String:
         """Convert 0-15 to hex digit."""
         if value < 10:
             return chr(ord('0') + value)
         else:
             return chr(ord('a') + value - 10)
 
-    fn _format_float(self, value: Float64) -> String:
+    def _format_float(self, value: Float64) -> String:
         """Format float for JSON output."""
         # Handle special cases
         if value != value:  # NaN check
@@ -386,7 +386,7 @@ struct JsonSerializer:
 # ============================================================
 
 
-fn serialize(value: JsonValue) raises -> String:
+def serialize(value: JsonValue) raises -> String:
     """
     Serialize a JsonValue to a compact JSON string.
 
@@ -404,7 +404,7 @@ fn serialize(value: JsonValue) raises -> String:
     return serializer.serialize(value)
 
 
-fn serialize_pretty(value: JsonValue, indent: String = "  ") raises -> String:
+def serialize_pretty(value: JsonValue, indent: String = "  ") raises -> String:
     """
     Serialize a JsonValue to a pretty-printed JSON string.
 
@@ -426,7 +426,7 @@ fn serialize_pretty(value: JsonValue, indent: String = "  ") raises -> String:
     return serializer.serialize(value)
 
 
-fn serialize_with_config(value: JsonValue, config: SerializerConfig) raises -> String:
+def serialize_with_config(value: JsonValue, config: SerializerConfig) raises -> String:
     """
     Serialize a JsonValue with custom configuration.
 
@@ -441,7 +441,7 @@ fn serialize_with_config(value: JsonValue, config: SerializerConfig) raises -> S
     return serializer.serialize(value)
 
 
-fn to_json(value: JsonValue) raises -> String:
+def to_json(value: JsonValue) raises -> String:
     """
     Alias for serialize() for convenience.
 

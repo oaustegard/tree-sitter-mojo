@@ -3,7 +3,7 @@ trait with single method
 ==================
 
 trait Stringable:
-    fn __str__(self) -> String:
+    def __str__(self) -> String:
         ...
 
 ---
@@ -26,7 +26,7 @@ trait with supertrait
 ==================
 
 trait Sortable(Movable):
-    fn cmp(self, other: Self) -> Int:
+    def cmp(self, other: Self) -> Int:
         ...
 
 ---
@@ -57,7 +57,7 @@ trait with type parameters
 ==================
 
 trait Container[T]:
-    fn get(self) -> T:
+    def get(self) -> T:
         ...
 
 ---

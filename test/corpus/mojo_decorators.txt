@@ -59,11 +59,11 @@ struct Color:
         (pass_statement)))))
 
 ==================
-@parameter on fn with type parameters
+@parameter on def with type parameters
 ==================
 
 @parameter
-fn unroll[N: Int]():
+def unroll[N: Int]():
     pass
 
 ---

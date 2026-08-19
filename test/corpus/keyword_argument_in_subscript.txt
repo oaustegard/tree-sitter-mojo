@@ -2,7 +2,7 @@
 keyword argument inside parametric subscript
 ==================
 
-fn f[T: DType](x: P[mut=True, T]):
+def f[T: DType](x: P[mut=True, T]):
     pass
 
 ---

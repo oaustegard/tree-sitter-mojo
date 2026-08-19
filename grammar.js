@@ -448,7 +448,7 @@ module.exports = grammar({
 
     function_definition: $ => seq(
       optional('async'),
-      choice('def', 'fn'),
+      'def',
       field('name', $.identifier),
       field('type_parameters', optional($.type_parameter)),
       field('parameters', $.parameters),
@@ -1191,7 +1191,7 @@ module.exports = grammar({
       field('referent', $.type),
     )),
     function_type: $ => prec.right(2, seq(
-      choice('def', 'fn'),
+      'def',
       optional($.type_parameter),
       field('parameters', $.parameters),
       optional(field('capture_convention', choice('thin', 'closure', 'capturing', 'thick'))),

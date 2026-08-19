@@ -213,7 +213,7 @@ var m = __mlir_op.`kgen.op`[`llvm.attr`=__mlir_attr.`"ieee"`](arg)
 mlir region with typed parameters
 ==================
 
-fn build():
+def build():
     __mlir_region outer(i: __mlir_type.index, bound: __mlir_type.index):
         __mlir_op.`hlcf.continue`(i)
 

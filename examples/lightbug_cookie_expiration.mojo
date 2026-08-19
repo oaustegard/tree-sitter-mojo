@@ -16,31 +16,31 @@ struct Expiration(Copyable):
     var datetime: Optional[SmallTime]
 
     @staticmethod
-    fn session() -> Self:
+    def session() -> Self:
         return Self(variant=0, datetime=None)
 
     @staticmethod
-    fn from_datetime(var time: SmallTime) -> Self:
+    def from_datetime(var time: SmallTime) -> Self:
         return Self(variant=1, datetime=time^)
 
     @staticmethod
-    fn from_string(str: String) -> Optional[Expiration]:
+    def from_string(str: String) -> Optional[Expiration]:
         try:
             return Self.from_datetime(parse_time_with_format(str, HTTP_DATE_FORMAT, TimeZone.GMT))
         except:
             return None
 
     @staticmethod
-    fn invalidate() -> Self:
+    def invalidate() -> Self:
         return Self(variant=1, datetime=SmallTime(1970, 1, 1, 0, 0, 0, 0))
 
-    fn is_session(self) -> Bool:
+    def is_session(self) -> Bool:
         return self.variant == 0
 
-    fn is_datetime(self) -> Bool:
+    def is_datetime(self) -> Bool:
         return self.variant == 1
 
-    fn http_date_timestamp(self) raises -> Optional[String]:
+    def http_date_timestamp(self) raises -> Optional[String]:
         if not self.datetime:
             return Optional[String](None)
 
@@ -49,7 +49,7 @@ struct Expiration(Copyable):
         dt.time_zone = TimeZone.GMT
         return Optional[String](dt.format[HTTP_DATE_FORMAT]())
 
-    fn __eq__(self, other: Self) -> Bool:
+    def __eq__(self, other: Self) -> Bool:
         if self.variant != other.variant:
             return False
         if self.variant == 1:

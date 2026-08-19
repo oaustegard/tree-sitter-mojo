@@ -2,7 +2,7 @@
 ref return type with single-attribute origin
 ==================
 
-fn g(self) -> ref [self.value] T:
+def g(self) -> ref [self.value] T:
     pass
 
 ---
@@ -26,7 +26,7 @@ fn g(self) -> ref [self.value] T:
 ref return type with multiple origins
 ==================
 
-fn g(self) -> ref [self.a, self.b] T:
+def g(self) -> ref [self.a, self.b] T:
     pass
 
 ---
@@ -53,7 +53,7 @@ fn g(self) -> ref [self.a, self.b] T:
 ref return type with __origin_of()
 ==================
 
-fn g(self) -> ref [__origin_of(self)] T:
+def g(self) -> ref [__origin_of(self)] T:
     pass
 
 ---
@@ -79,7 +79,7 @@ ref return type in parameterized struct method
 ==================
 
 struct S:
-    fn __getitem__[T: AnyType](self) -> ref [self.value] T:
+    def __getitem__[T: AnyType](self) -> ref [self.value] T:
         return self.value[T]
 
 ---

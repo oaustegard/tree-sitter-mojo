@@ -2,7 +2,7 @@
 double raises in one signature is an error
 ==================
 
-fn f() raises -> Int raises:
+def f() raises -> Int raises:
     pass
 
 ---
